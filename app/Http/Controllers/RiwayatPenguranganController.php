@@ -4,8 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Models\Barang;
 use App\Models\RiwayatPengurangan;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 /**
  * RiwayatPenguranganController
@@ -18,9 +21,10 @@ class RiwayatPenguranganController extends Controller
      * - Administrator: melihat log seluruh transaksi mekanik.
      * - User/Staff: hanya melihat catatan riwayat yang dibuat oleh akunnya sendiri.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $user = auth()->user();
+        /** @var User $user */
+        $user = $request->user();
         $query = RiwayatPengurangan::with(['barang.rack', 'user']);
 
         if (! $user->isAdmin()) {
@@ -54,14 +58,14 @@ class RiwayatPenguranganController extends Controller
      */
     public function store(Request $request, string $id_barang)
     {
-        $barang = Barang::findOrFail($id_barang);
-
         $validatedData = $request->validate([
             'jumlah' => ['required', 'integer', 'min:1'],
             'nama_mekanik' => ['required', 'string', 'max:255'],
-            'shift' => ['required', 'string', 'in:Shift 1,Shift 2,Shift 3,Non-Shift,Regu 1,Regu 2,Regu 3,Shift 1 (Pagi),Shift 2 (Sore),Shift 3 (Malam),Non-Shift / Day'],
+            'shift' => ['required', 'string', Rule::in(RiwayatPengurangan::SHIFTS)],
             'keperluan' => ['required', 'string', 'max:500'],
-            'tanggal_ambil' => ['nullable', 'date'],
+            'waktu_otomatis' => ['nullable', 'boolean'],
+            // Jika waktu otomatis, jam dari browser diabaikan dan server memakai now() saat disimpan
+            'tanggal_ambil' => ['exclude_if:waktu_otomatis,1', 'nullable', 'date', 'before_or_equal:now'],
         ], [
             'jumlah.required' => 'Jumlah barang yang diambil wajib diisi.',
             'jumlah.integer' => 'Jumlah harus berupa bilangan bulat positif.',
@@ -70,33 +74,39 @@ class RiwayatPenguranganController extends Controller
             'shift.required' => 'Shift kerja wajib dipilih.',
             'shift.in' => 'Pilihan shift kerja tidak valid.',
             'keperluan.required' => 'Note / keterangan keperluan wajib diisi.',
+            'tanggal_ambil.before_or_equal' => 'Waktu pengambilan tidak boleh melebihi waktu sekarang.',
         ]);
 
-        // Validasi stok fisik mencukupi
-        if ($validatedData['jumlah'] > $barang->stock) {
-            return back()->withErrors([
-                'jumlah' => "Jumlah yang diambil ({$validatedData['jumlah']} unit) melebihi stok yang tersedia di rak ({$barang->stock} unit).",
-            ])->withInput();
+        // DB Transaction: cek stok (dengan row lock), kurangi stok, dan catat riwayat secara atomik
+        try {
+            $barang = DB::transaction(function () use ($id_barang, $validatedData, $request) {
+                $barang = Barang::lockForUpdate()->findOrFail($id_barang);
+
+                if ($validatedData['jumlah'] > $barang->stock) {
+                    throw ValidationException::withMessages([
+                        'jumlah' => "Jumlah yang diambil ({$validatedData['jumlah']} unit) melebihi stok yang tersedia di rak ({$barang->stock} unit).",
+                    ]);
+                }
+
+                $barang->decrement('stock', $validatedData['jumlah']);
+
+                RiwayatPengurangan::create([
+                    'id_barang' => $barang->id_barang,
+                    'user_id' => $request->user()->id,
+                    'nama_mekanik' => $validatedData['nama_mekanik'],
+                    'shift' => $validatedData['shift'],
+                    'jumlah' => $validatedData['jumlah'],
+                    'keperluan' => $validatedData['keperluan'],
+                    'tanggal_ambil' => $validatedData['tanggal_ambil'] ?? now(),
+                ]);
+
+                return $barang;
+            });
+        } catch (ValidationException $e) {
+            return back()->withErrors($e->errors())->withInput();
         }
 
-        // DB Transaction: Mengurangi stok sekaligus mencatat riwayat audit secara atomik
-        DB::transaction(function () use ($barang, $validatedData, $request) {
-            $barang->decrement('stock', $validatedData['jumlah']);
-
-            RiwayatPengurangan::create([
-                'id_barang' => $barang->id_barang,
-                'user_id' => auth()->id(),
-                'nama_mekanik' => $validatedData['nama_mekanik'],
-                'shift' => $validatedData['shift'],
-                'jumlah' => $validatedData['jumlah'],
-                'keperluan' => $validatedData['keperluan'],
-                'tanggal_ambil' => $request->filled('tanggal_ambil') ? $request->tanggal_ambil : now(),
-            ]);
-        });
-
-        $sisaStok = $barang->fresh()->stock;
-
         return redirect()->route('pengurangan.index')
-            ->with('success', "Pengambilan {$validatedData['jumlah']} unit '{$barang->nama_barang}' berhasil dicatat. Sisa stok di rak: {$sisaStok} unit.");
+            ->with('success', "Pengambilan {$validatedData['jumlah']} unit '{$barang->nama_barang}' berhasil dicatat. Sisa stok di rak: {$barang->stock} unit.");
     }
 }

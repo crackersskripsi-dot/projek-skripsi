@@ -90,8 +90,8 @@ body {
         135deg,
         rgba(9, 75, 24, 0.96) 0%,
         rgba(12, 88, 34, 0.95) 35%,
-        rgba(26, 35, 150, 0.95) 75%,
-        rgba(9, 10, 75, 0.98) 100%
+        rgba(25, 142, 68, 0.95) 75%,
+        rgba(5, 142, 57, 0.98) 100%
     );
     background-attachment: fixed;
     color: var(--gys-text-main);
@@ -958,9 +958,10 @@ textarea.form-control-custom {
 .login-page-body {
     background: radial-gradient(
         circle at 10% 20%,
-        #1e3a8a 0%,
-        #0f172a 45%,
-        #020617 100%
+        #086226 0%,
+        #086226 0%,
+        #086226 0%,
+        #024217 90%
     );
     min-height: 100vh;
     display: flex;

@@ -403,7 +403,7 @@
          ========================================================================= --}}
     @if (auth()->user()->isAdmin())
         @foreach ($racks->where('barangs_count', '<=', 0) as $rack)
-<div class="modal fade" id="modalHapusRak-{{ $rack->id_rack }}" tabindex="-1"
+            <div class="modal fade" id="modalHapusRak-{{ $rack->id_rack }}" tabindex="-1"
                 aria-labelledby="labelHapusRak-{{ $rack->id_rack }}" aria-hidden="true">
                 {{-- modal-dialog-centered membuat kotak konfirmasi tampil tepat di tengah layar --}}
                 <div class="modal-dialog modal-dialog-centered" style="max-width: 420px;">
@@ -461,7 +461,7 @@
                     </div>
                 </div>
             </div>
-@endforeach
+        @endforeach
     @endif
 @endsection
 

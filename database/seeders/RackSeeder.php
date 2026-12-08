@@ -18,39 +18,39 @@ class RackSeeder extends Seeder
         $racks = [
             [
                 'nama_rack' => 'RAK-A1 (Bearing & Pillow Block)',
-                'lokasi' => 'Zona A - Lantai 1 Workshop Mekanik',
+                'lokasi' => ' A ',
             ],
             [
                 'nama_rack' => 'RAK-A2 (Oil Seal, O-Ring & Gasket)',
-                'lokasi' => 'Zona A - Lantai 1 Workshop Mekanik',
+                'lokasi' => ' A  ',
             ],
             [
                 'nama_rack' => 'RAK-B1 (V-Belt, Chain & Sprocket)',
-                'lokasi' => 'Zona B - Lantai 1 Workshop Mekanik',
+                'lokasi' => ' B ',
             ],
             [
                 'nama_rack' => 'RAK-B2 (Coupling & Gearbox Part)',
-                'lokasi' => 'Zona B - Lantai 1 Workshop Mekanik',
+                'lokasi' => ' B ',
             ],
             [
                 'nama_rack' => 'RAK-C1 (Hydraulic Valve & Hose)',
-                'lokasi' => 'Zona C - Area Hydraulic & Pneumatic',
+                'lokasi' => ' C ',
             ],
             [
                 'nama_rack' => 'RAK-C2 (Pneumatic Cylinder & Fitting)',
-                'lokasi' => 'Zona C - Area Hydraulic & Pneumatic',
+                'lokasi' => ' C ',
             ],
             [
                 'nama_rack' => 'RAK-D1 (Bolt, Nut & Heavy Fastener)',
-                'lokasi' => 'Zona D - Lantai 2 Gudang Spare Part',
+                'lokasi' => ' D ',
             ],
             [
                 'nama_rack' => 'RAK-D2 (Filter, Oli & Greasing)',
-                'lokasi' => 'Zona D - Lantai 2 Gudang Spare Part',
+                'lokasi' => ' D ',
             ],
             [
                 'nama_rack' => 'RAK-E1 (Roll Mill & Cooling Bed Spare)',
-                'lokasi' => 'Zona E - Area Heavy Duty Bay',
+                'lokasi' => ' E ',
             ],
         ];
 

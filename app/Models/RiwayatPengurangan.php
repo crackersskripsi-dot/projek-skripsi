@@ -25,6 +25,11 @@ class RiwayatPengurangan extends Model
     ];
 
     /**
+     * Pilihan shift kerja yang valid pada form pengambilan.
+     */
+    public const SHIFTS = ['Shift 1', 'Shift 2', 'Shift 3', 'Non-Shift'];
+
+    /**
      * Type casting atribut model.
      */
     protected function casts(): array
@@ -32,6 +37,23 @@ class RiwayatPengurangan extends Model
         return [
             'tanggal_ambil' => 'datetime',
         ];
+    }
+
+    /**
+     * Kelompok shift untuk filter tabel: 'shift-1', 'shift-2', 'shift-3', atau 'non-shift'.
+     * Data lama berlabel "Regu N" ikut dikelompokkan ke shift N.
+     */
+    public function getShiftGroupAttribute(): string
+    {
+        $shift = strtolower($this->shift ?? '');
+
+        foreach ([1, 2, 3] as $n) {
+            if (str_contains($shift, "shift {$n}") || str_contains($shift, "regu {$n}")) {
+                return "shift-{$n}";
+            }
+        }
+
+        return 'non-shift';
     }
 
     /**

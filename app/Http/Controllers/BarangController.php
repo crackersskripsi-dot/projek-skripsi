@@ -37,13 +37,7 @@ class BarangController extends Controller
      */
     public function store(Request $request)
     {
-        $validated = $request->validate([
-            'nama_barang' => 'required|string|max:255',
-            'deskripsi' => 'nullable|string',
-            'id_rack' => 'required|exists:rack,id_rack',
-            'kategori' => 'required|in:PCS,KG,LT,MTR,UNT',
-            'stock' => 'required|integer|min:0',
-        ]);
+        $validated = $request->validate($this->rules());
 
         Barang::create($validated);
 
@@ -67,13 +61,7 @@ class BarangController extends Controller
      */
     public function update(Request $request, string $id_barang)
     {
-        $validated = $request->validate([
-            'nama_barang' => 'required|string|max:255',
-            'deskripsi' => 'nullable|string',
-            'id_rack' => 'required|exists:rack,id_rack',
-            'kategori' => 'required|in:PCS,KG,LT,MTR,UNT',
-            'stock' => 'required|integer|min:0',
-        ]);
+        $validated = $request->validate($this->rules());
 
         $barang = Barang::findOrFail($id_barang);
         $barang->update($validated);
@@ -99,5 +87,19 @@ class BarangController extends Controller
 
         return redirect()->route('barang.index')
             ->with('success', "Barang '{$namaBarang}' berhasil dihapus dari inventaris.");
+    }
+
+    /**
+     * Aturan validasi bersama untuk tambah dan edit barang.
+     */
+    private function rules(): array
+    {
+        return [
+            'nama_barang' => 'required|string|max:255',
+            'deskripsi' => 'nullable|string',
+            'id_rack' => 'required|exists:rack,id_rack',
+            'kategori' => 'required|in:PCS,KG,LT,MTR,UNT',
+            'stock' => 'required|integer|min:0',
+        ];
     }
 }

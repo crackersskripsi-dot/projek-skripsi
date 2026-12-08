@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -43,7 +44,8 @@ class AuthController extends Controller
             // Mencegah session fixation attack
             $request->session()->regenerate();
 
-            $user = Auth::user();
+            /** @var User $user */
+            $user = $request->user();
             $roleLabel = $user->isAdmin() ? 'Administrator' : 'Staff Mekanik';
 
             return redirect()->intended(route('barang.index'))
